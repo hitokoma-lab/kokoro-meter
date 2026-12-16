@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>こころのきょりメーター</title>
-<meta name="claude:search" content="こくごのじゅぎょうでつかう心情メーター。大きなハートの左はおにた、右はおんなのこの色で、それぞれ指で別々にのばしたりちぢめたりでき、数字は0から50まで。まんなかにのこるすきまが心のきょり。それぞれのストップボタンで片方ずつ止められる。タブレット向けで、文字はひらがなだけ。">
+<meta name="claude:search" content="こくごのじゅぎょうでつかう心情メーター。大きなハートの左はおにた、右はおんなのこの色で、それぞれ指で別々にのばしたりちぢめたりでき、数字は0から50までで、開いたときは両方0。まんなかにのこるすきまが心のきょり。それぞれのストップボタンで片方ずつ止められる。タブレット向けで、文字はひらがなだけ。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet">
 <style>
@@ -33,7 +33,7 @@ button:focus-visible,.n:focus-visible{outline:4px solid var(--ink);outline-offse
 <main>
 <h1>こころのきょりメーター</h1>
 <div class="stage">
-  <div class="side l"><span class="n" id="nl" role="slider" tabindex="0" aria-label="おにた" aria-valuemin="0" aria-valuemax="50">50</span><span class="nm">おにた</span><button id="sl" aria-pressed="false">ストップ</button></div>
+  <div class="side l"><span class="n" id="nl" role="slider" tabindex="0" aria-label="おにた" aria-valuemin="0" aria-valuemax="50">0</span><span class="nm">おにた</span><button id="sl" aria-pressed="false">ストップ</button></div>
   <div class="heart" id="heart">
     <svg viewBox="-8 -8 216 196" aria-hidden="true">
       <defs><clipPath id="hc"><path id="hp" d="M100 176C60 144 8 108 4 62 1 26 26 4 56 4c20 0 36 12 44 30C108 16 124 4 144 4c30 0 55 22 52 58-4 46-56 82-96 114z"/></clipPath></defs>
@@ -48,15 +48,14 @@ button:focus-visible,.n:focus-visible{outline:4px solid var(--ink);outline-offse
       <g id="ag" opacity=".55"><path d="M-22 62h44" stroke="#151a33" stroke-width="9"/><path d="M-30 62l14-11v22zM30 62l-14-11v22z" fill="#151a33"/></g>
     </svg>
   </div>
-  <div class="side r"><span class="n" id="nr" role="slider" tabindex="0" aria-label="おんなのこ" aria-valuemin="0" aria-valuemax="50">50</span><span class="nm">おんなのこ</span><button id="sr" aria-pressed="false">ストップ</button></div>
+  <div class="side r"><span class="n" id="nr" role="slider" tabindex="0" aria-label="おんなのこ" aria-valuemin="0" aria-valuemax="50">0</span><span class="nm">おんなのこ</span><button id="sr" aria-pressed="false">ストップ</button></div>
 </div>
 </main>
 <script>
 {
 const $=id=>document.getElementById(id);
 const heart=$('heart'),X0=4,X1=196,C=100;
-const store={get(k,d){try{const x=localStorage.getItem(k);return x==null?d:JSON.parse(x)}catch(e){return d}},set(k,x){try{localStorage.setItem(k,JSON.stringify(x))}catch(e){}}};
-const S={l:{v:50,lock:false,n:$('nl'),b:$('sl'),a:$('al')},r:{v:50,lock:false,n:$('nr'),b:$('sr'),a:$('ag')}};
+const S={l:{v:0,lock:false,n:$('nl'),b:$('sl'),a:$('al')},r:{v:0,lock:false,n:$('nr'),b:$('sr'),a:$('ag')}};
 const clamp=n=>Math.max(0,Math.min(50,Math.round(n)));
 function draw(){
   const xl=X0+(C-X0)*S.l.v/50,xr=X1-(X1-C)*S.r.v/50;
@@ -65,7 +64,6 @@ function draw(){
   S.l.a.setAttribute('transform',`translate(${Math.min(xl,C-30)} 0)`);
   S.r.a.setAttribute('transform',`translate(${Math.max(xr,C+30)} 0)`);
   for(const k of ['l','r']){const s=S[k];s.n.textContent=s.v;s.n.setAttribute('aria-valuenow',s.v);s.a.style.display=s.lock?'none':'';s.n.setAttribute('aria-disabled',s.lock)}
-  store.set('oniHeart2',{l:S.l.v,r:S.r.v,ll:S.l.lock,rl:S.r.lock});
 }
 function setV(k,n){if(S[k].lock)return;S[k].v=clamp(n);draw()}
 function svgX(e){const r=heart.querySelector('svg').getBoundingClientRect();return (e.clientX-r.left)/r.width*216-8}
@@ -79,11 +77,6 @@ for(const k of ['l','r']){
   const s=S[k];
   s.n.addEventListener('keydown',e=>{const d={ArrowLeft:-1,ArrowDown:-1,ArrowRight:1,ArrowUp:1}[e.key];if(d){e.preventDefault();setV(k,s.v+(k==='l'?d:-d))}});
   s.b.onclick=()=>{s.lock=!s.lock;if(side===k)side=null;s.b.textContent=s.lock?'うごかす':'ストップ';s.b.setAttribute('aria-pressed',s.lock);draw()};
-}
-const sv=store.get('oniHeart2',null);
-if(sv&&typeof sv==='object'){
-  if(Number.isFinite(sv.l))S.l.v=clamp(sv.l);if(Number.isFinite(sv.r))S.r.v=clamp(sv.r);
-  for(const [k,f] of [['l','ll'],['r','rl']])if(sv[f]===true){S[k].lock=true;S[k].b.textContent='うごかす';S[k].b.setAttribute('aria-pressed',true)}
 }
 draw();
 }
