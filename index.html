@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>こころのきょりメーター</title>
+<meta name="claude:search" content="こくごのじゅぎょうでつかう心情メーター。大きなハートの左はおにた、右はおんなのこの色で、それぞれ指で別々にのばしたりちぢめたりでき、数字は0から50まで。まんなかにのこるすきまが心のきょり。それぞれのストップボタンで片方ずつ止められる。タブレット向けで、文字はひらがなだけ。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10142a);--ink:light-dark(#151a33,#f0f3ff);--gap:light-dark(#f1f2f6,#232a4d);
+--oni:#8fb8ef;--oniInk:light-dark(#2a5aa8,#9cc2ff);--girl:#f2a4cc;--girlInk:light-dark(#b8326f,#ffa3cf)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 "Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif;overflow-x:clip;min-height:100svh;display:flex;flex-direction:column;justify-content:center}
+main{width:100%;max-width:1000px;margin:0 auto;padding:16px clamp(12px,3vw,28px)}
+h1{text-align:center;font-size:clamp(30px,6vw,52px);line-height:1.1;margin:0 0 12px;font-weight:900}
+.stage{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:clamp(6px,2vw,24px)}
+.side{display:flex;flex-direction:column;align-items:center;gap:10px;font-weight:900;line-height:1.05;text-align:center}
+.side .n{font-size:clamp(40px,8vw,76px);font-variant-numeric:tabular-nums;min-width:2ch}
+.side .nm{font-size:clamp(20px,3.6vw,32px)}
+.side.l{color:var(--oniInk)}.side.r{color:var(--girlInk)}
+.heart{touch-action:none;user-select:none;-webkit-user-select:none;cursor:ew-resize}
+.heart svg{display:block;width:100%;height:auto;overflow:visible}
+button{font:inherit;font-size:clamp(18px,2.8vw,24px);font-weight:900;min-height:56px;min-width:140px;padding:6px 18px;border-radius:40px;border:4px solid currentColor;background:#e8274b;color:#fff;cursor:pointer}
+.l button{border-color:var(--oniInk)}.r button{border-color:var(--girlInk)}
+button[aria-pressed=true]{background:var(--bg);color:var(--ink)}
+button:focus-visible,.n:focus-visible{outline:4px solid var(--ink);outline-offset:3px;border-radius:8px}
+@media(max-width:560px){.stage{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.heart{grid-column:1/3;grid-row:1}.side.l{grid-row:2;grid-column:1}.side.r{grid-row:2;grid-column:2}button{min-width:0;width:100%}}
+</style>
+</head>
+<body>
+<main>
+<h1>こころのきょりメーター</h1>
+<div class="stage">
+  <div class="side l"><span class="n" id="nl" role="slider" tabindex="0" aria-label="おにた" aria-valuemin="0" aria-valuemax="50">50</span><span class="nm">おにた</span><button id="sl" aria-pressed="false">ストップ</button></div>
+  <div class="heart" id="heart">
+    <svg viewBox="-8 -8 216 196" aria-hidden="true">
+      <defs><clipPath id="hc"><path id="hp" d="M100 176C60 144 8 108 4 62 1 26 26 4 56 4c20 0 36 12 44 30C108 16 124 4 144 4c30 0 55 22 52 58-4 46-56 82-96 114z"/></clipPath></defs>
+      <g clip-path="url(#hc)">
+        <rect x="-10" y="-10" width="220" height="200" fill="var(--gap)"/>
+        <rect id="rl" x="-10" y="-10" width="110" height="200" fill="var(--oni)"/>
+        <rect id="rr" x="100" y="-10" width="110" height="200" fill="var(--girl)"/>
+      </g>
+      <line x1="100" x2="100" y1="34" y2="176" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 5" opacity=".35"/>
+      <use href="#hp" fill="none" stroke="currentColor" stroke-width="4"/>
+      <g id="al" opacity=".55"><path d="M-22 62h44" stroke="#151a33" stroke-width="9"/><path d="M-30 62l14-11v22zM30 62l-14-11v22z" fill="#151a33"/></g>
+      <g id="ag" opacity=".55"><path d="M-22 62h44" stroke="#151a33" stroke-width="9"/><path d="M-30 62l14-11v22zM30 62l-14-11v22z" fill="#151a33"/></g>
+    </svg>
+  </div>
+  <div class="side r"><span class="n" id="nr" role="slider" tabindex="0" aria-label="おんなのこ" aria-valuemin="0" aria-valuemax="50">50</span><span class="nm">おんなのこ</span><button id="sr" aria-pressed="false">ストップ</button></div>
+</div>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id);
+const heart=$('heart'),X0=4,X1=196,C=100;
+const store={get(k,d){try{const x=localStorage.getItem(k);return x==null?d:JSON.parse(x)}catch(e){return d}},set(k,x){try{localStorage.setItem(k,JSON.stringify(x))}catch(e){}}};
+const S={l:{v:50,lock:false,n:$('nl'),b:$('sl'),a:$('al')},r:{v:50,lock:false,n:$('nr'),b:$('sr'),a:$('ag')}};
+const clamp=n=>Math.max(0,Math.min(50,Math.round(n)));
+function draw(){
+  const xl=X0+(C-X0)*S.l.v/50,xr=X1-(X1-C)*S.r.v/50;
+  $('rl').setAttribute('width',xl+10);
+  $('rr').setAttribute('x',xr);$('rr').setAttribute('width',210-xr);
+  S.l.a.setAttribute('transform',`translate(${Math.min(xl,C-30)} 0)`);
+  S.r.a.setAttribute('transform',`translate(${Math.max(xr,C+30)} 0)`);
+  for(const k of ['l','r']){const s=S[k];s.n.textContent=s.v;s.n.setAttribute('aria-valuenow',s.v);s.a.style.display=s.lock?'none':'';s.n.setAttribute('aria-disabled',s.lock)}
+  store.set('oniHeart2',{l:S.l.v,r:S.r.v,ll:S.l.lock,rl:S.r.lock});
+}
+function setV(k,n){if(S[k].lock)return;S[k].v=clamp(n);draw()}
+function svgX(e){const r=heart.querySelector('svg').getBoundingClientRect();return (e.clientX-r.left)/r.width*216-8}
+function apply(k,x){setV(k,k==='l'?(x-X0)/(C-X0)*50:(X1-x)/(X1-C)*50)}
+let side=null;
+heart.addEventListener('pointerdown',e=>{const x=svgX(e),k=x<C?'l':'r';if(S[k].lock)return;side=k;heart.setPointerCapture(e.pointerId);apply(k,x)});
+heart.addEventListener('pointermove',e=>{if(side)apply(side,svgX(e))});
+const end=()=>{side=null};
+heart.addEventListener('pointerup',end);heart.addEventListener('pointercancel',end);
+for(const k of ['l','r']){
+  const s=S[k];
+  s.n.addEventListener('keydown',e=>{const d={ArrowLeft:-1,ArrowDown:-1,ArrowRight:1,ArrowUp:1}[e.key];if(d){e.preventDefault();setV(k,s.v+(k==='l'?d:-d))}});
+  s.b.onclick=()=>{s.lock=!s.lock;if(side===k)side=null;s.b.textContent=s.lock?'うごかす':'ストップ';s.b.setAttribute('aria-pressed',s.lock);draw()};
+}
+const sv=store.get('oniHeart2',null);
+if(sv&&typeof sv==='object'){
+  if(Number.isFinite(sv.l))S.l.v=clamp(sv.l);if(Number.isFinite(sv.r))S.r.v=clamp(sv.r);
+  for(const [k,f] of [['l','ll'],['r','rl']])if(sv[f]===true){S[k].lock=true;S[k].b.textContent='うごかす';S[k].b.setAttribute('aria-pressed',true)}
+}
+draw();
+}
+</script>
+</body>
+</html>
